@@ -1,366 +1,570 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>极致动效</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>1314224 · 极致体验</title>
 <style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
+  /* ===== 基础重置 ===== */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    height: 100vh;
-    background: radial-gradient(circle at center, #0a0020 0%, #000000 70%);
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    font-family: "Arial Black", "Microsoft YaHei", sans-serif;
-    cursor: none;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    background: #05060a;
+    color: #e8eaf2;
+    overflow-x: hidden;
+    min-height: 100vh;
+    cursor: none; /* 隐藏默认光标，使用自定义光标 */
   }
 
-  body::before {
-    content: "";
-    position: absolute;
-    inset: -50%;
-    background-image:
-      linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: clamp(40px, 8vw, 60px) clamp(40px, 8vw, 60px);
-    animation: gridMove 6s linear infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .stage {
-    position: relative;
-    width: min(80vw, 320px);
-    height: min(80vw, 320px);
-    display: grid;
-    place-items: center;
-    z-index: 2;
-    animation: stagePulse 2s ease-in-out infinite;
-  }
-
-  .text {
-    font-size: clamp(22px, 7vw, 38px);
-    font-weight: 900;
-    letter-spacing: clamp(2px, 1vw, 6px);
-    position: relative;
-    z-index: 10;
-    background: linear-gradient(
-      90deg,
-      #ff0080,
-      #ff8c00,
-      #ffd700,
-      #00ff88,
-      #00e5ff,
-      #c084ff,
-      #ff0080
-    );
-    background-size: 400% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow:
-      0 0 18px rgba(255, 255, 255, 0.35),
-      0 0 40px rgba(0, 229, 255, 0.45);
-    animation:
-      gradientMove 1.4s linear infinite,
-      textShake 3.2s ease-in-out infinite,
-      glitchFlash 4s infinite;
-    filter: drop-shadow(0 0 24px rgba(255, 0, 128, 0.55));
-    text-align: center;
-  }
-
-  .ring {
-    position: absolute;
+  /* ===== 自定义光标 ===== */
+  .cursor-dot {
+    position: fixed; top: 0; left: 0;
+    width: 8px; height: 8px;
+    background: #7c5cff;
     border-radius: 50%;
-    border: 2px solid transparent;
     pointer-events: none;
-  }
-
-  .ring-1 {
-    inset: clamp(-5px, -2vw, -10px);
-    border-top-color: #00e5ff;
-    border-right-color: #ff0080;
-    animation: spin 1.2s linear infinite;
-  }
-
-  .ring-2 {
-    inset: clamp(-20px, -8vw, -40px);
-    border-top-color: #ffd700;
-    border-right-color: #00ff88;
-    animation: spinReverse 2s linear infinite;
-  }
-
-  .ring-3 {
-    inset: clamp(-35px, -14vw, -70px);
-    border-top-color: #c084ff;
-    border-right-color: #ff8c00;
-    animation: spin 3s linear infinite;
-    opacity: 0.7;
-  }
-
-  .pulse {
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(0, 229, 255, 0.6);
-    pointer-events: none;
-    animation: pulseExpand 2.4s ease-out infinite;
-  }
-
-  .pulse:nth-child(2) {
-    animation-delay: 0.8s;
-  }
-
-  .pulse:nth-child(3) {
-    animation-delay: 1.6s;
-  }
-
-  #particles {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  .cursor {
-    position: fixed;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow:
-      0 0 12px #00e5ff,
-      0 0 30px #ff0080;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
     z-index: 9999;
-    transition: width 0.15s, height 0.15s;
-  }
-
-  .cursor-ring {
-    position: fixed;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    pointer-events: none;
     transform: translate(-50%, -50%);
+    transition: width .2s, height .2s, background .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 40px; height: 40px;
+    border: 1.5px solid rgba(124, 92, 255, .6);
+    border-radius: 50%;
+    pointer-events: none;
     z-index: 9998;
-    animation: cursorSpin 3s linear infinite;
+    transform: translate(-50%, -50%);
+    transition: width .25s, height .25s, border-color .25s, background .25s;
+  }
+  .cursor-ring.active {
+    width: 70px; height: 70px;
+    border-color: rgba(0, 224, 255, .8);
+    background: rgba(0, 224, 255, .08);
   }
 
+  /* ===== 动态背景：粒子 + 渐变光晕 ===== */
+  #bg-canvas {
+    position: fixed; inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed;
+    width: 60vmax; height: 60vmax;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .35;
+    z-index: 0;
+    pointer-events: none;
+    transition: transform .3s ease-out;
+  }
+  .bg-glow.g1 { background: radial-gradient(circle, #7c5cff, transparent 70%); top: -20vmax; left: -20vmax; }
+  .bg-glow.g2 { background: radial-gradient(circle, #00e0ff, transparent 70%); bottom: -25vmax; right: -20vmax; opacity: .25; }
+
+  /* ===== 焦点追踪聚光灯 ===== */
+  .spotlight {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(124, 92, 255, .12), transparent 70%);
+    transition: background .1s;
+  }
+
+  /* ===== 导航栏 ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    backdrop-filter: blur(20px);
+    background: rgba(5, 6, 10, .5);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    animation: slideDown .8s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  nav .logo {
+    font-size: 1.4rem; font-weight: 800; letter-spacing: 2px;
+    background: linear-gradient(90deg, #7c5cff, #00e0ff, #ff5c8a);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 4s linear infinite;
+  }
+  @keyframes gradientShift { to { background-position: 200% center; } }
+  nav ul { display: flex; gap: 36px; list-style: none; }
+  nav a {
+    color: #b8bcd0; text-decoration: none; font-size: .95rem;
+    position: relative; transition: color .3s;
+  }
+  nav a::after {
+    content: ''; position: absolute; bottom: -6px; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(90deg, #7c5cff, #00e0ff);
+    transition: width .35s cubic-bezier(.22,1,.36,1);
+  }
+  nav a:hover { color: #fff; }
+  nav a:hover::after { width: 100%; }
+
+  /* ===== Hero 区域 ===== */
+  .hero {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+  .hero h1 .word {
+    display: inline-block;
+    opacity: 0; transform: translateY(40px) rotateX(-40deg);
+    animation: wordIn .9s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .hero h1 .word:nth-child(1) { animation-delay: .2s; }
+  .hero h1 .word:nth-child(2) { animation-delay: .35s; }
+  .hero h1 .word:nth-child(3) { animation-delay: .5s; }
+  @keyframes wordIn { to { opacity: 1; transform: translateY(0) rotateX(0); } }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, #7c5cff 0%, #00e0ff 50%, #ff5c8a 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 5s linear infinite;
+  }
+  .hero p {
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    color: #9aa0b8;
+    max-width: 640px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 1s .8s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 按钮 */
+  .btn-wrap {
+    margin-top: 44px; display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeUp 1s 1s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  .btn {
+    position: relative; overflow: hidden;
+    padding: 16px 40px; border-radius: 999px;
+    font-size: 1rem; font-weight: 600;
+    border: none; cursor: none;
+    text-decoration: none; display: inline-block;
+    transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #7c5cff, #00e0ff);
+    color: #05060a;
+    box-shadow: 0 8px 30px rgba(124, 92, 255, .35);
+  }
+  .btn-primary:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 14px 44px rgba(0, 224, 255, .5); }
+  .btn-ghost {
+    background: transparent; color: #e8eaf2;
+    border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover { transform: translateY(-4px) scale(1.03); border-color: #00e0ff; box-shadow: 0 0 30px rgba(0,224,255,.25); }
+  /* 按钮涟漪 */
+  .btn .ripple {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,.5);
+    transform: scale(0); animation: rippleAnim .6s ease-out forwards;
+    pointer-events: none;
+  }
+  @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+  /* 滚动提示 */
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: #6b7090; font-size: .8rem; letter-spacing: 2px;
+    opacity: 0; animation: fadeUp 1s 1.4s forwards;
+  }
+  .scroll-hint .mouse {
+    width: 24px; height: 40px; border: 2px solid #6b7090; border-radius: 14px;
+    position: relative;
+  }
+  .scroll-hint .mouse::after {
+    content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 8px; background: #00e0ff; border-radius: 2px;
+    animation: scrollDot 1.6s ease-in-out infinite;
+  }
+  @keyframes scrollDot { 0%,100% { transform: translate(-50%, 0); opacity: 1; } 50% { transform: translate(-50%, 12px); opacity: .3; } }
+
+  /* ===== 卡片区 ===== */
+  .section {
+    position: relative; z-index: 2;
+    padding: 120px 48px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .section-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; text-align: center; margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  .section-sub {
+    text-align: center; color: #8a90aa; margin-bottom: 64px; font-size: 1.05rem;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px;
+    perspective: 1200px;
+  }
+  .card {
+    position: relative;
+    padding: 40px 32px;
+    border-radius: 24px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .4s;
+    transform-style: preserve-3d;
+    will-change: transform;
+    opacity: 0; transform: translateY(60px);
+  }
+  .card.reveal { opacity: 1; transform: translateY(0); transition: opacity .8s, transform .8s cubic-bezier(.22,1,.36,1); }
+  .card::before {
+    /* 焦点追踪光泽 */
+    content: ''; position: absolute; inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(400px circle at var(--cx, 50%) var(--cy, 50%),
+                rgba(124, 92, 255, .18), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none;
+  }
+  .card:hover::before { opacity: 1; }
+  .card:hover {
+    box-shadow: 0 30px 80px rgba(124, 92, 255, .25),
+                0 0 0 1px rgba(124, 92, 255, .3);
+  }
+  .card .icon {
+    font-size: 2.2rem; margin-bottom: 20px;
+    display: inline-block;
+    transform: translateZ(40px);
+  }
+  .card h3 {
+    font-size: 1.3rem; margin-bottom: 12px;
+    transform: translateZ(30px);
+  }
+  .card p { color: #8a90aa; line-height: 1.7; font-size: .95rem; transform: translateZ(20px); }
+
+  /* ===== 页脚 ===== */
+  footer {
+    position: relative; z-index: 2;
+    text-align: center; padding: 60px 24px 40px;
+    color: #5a5f78; font-size: .85rem;
+    border-top: 1px solid rgba(255,255,255,.05);
+  }
+  footer .heart { color: #ff5c8a; display: inline-block; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+
+  /* ===== 滚动进度条 ===== */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, #7c5cff, #00e0ff, #ff5c8a);
+    z-index: 200;
+    box-shadow: 0 0 12px rgba(124, 92, 255, .8);
+    transition: width .1s linear;
+  }
+
+  /* 移动端适配 */
   @media (max-width: 768px) {
-    .cursor, .cursor-ring {
-      display: none;
-    }
-  }
-
-  @keyframes screenShake {
-    0%, 100% { transform: translate(0, 0); }
-    20% { transform: translate(-4px, 2px); }
-    40% { transform: translate(4px, -2px); }
-    60% { transform: translate(-3px, -3px); }
-    80% { transform: translate(3px, 3px); }
-  }
-
-  body.shake {
-    animation: screenShake 0.25s ease-in-out;
-  }
-
-  @keyframes gridMove {
-    0% {
-      transform: perspective(600px) rotateX(60deg) translateY(0);
-    }
-    100% {
-      transform: perspective(600px) rotateX(60deg) translateY(clamp(40px, 8vw, 60px));
-    }
-  }
-
-  @keyframes gradientMove {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 400% 50%; }
-  }
-
-  @keyframes textShake {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-4px) rotate(-0.6deg); }
-    50% { transform: translateY(2px) rotate(0.4deg); }
-    75% { transform: translateY(-2px) rotate(-0.3deg); }
-  }
-
-  @keyframes glitchFlash {
-    0%, 92%, 100% {
-      opacity: 1;
-      filter: brightness(1) drop-shadow(0 0 24px rgba(255, 0, 128, 0.55));
-    }
-    94% {
-      opacity: 0.5;
-      filter: brightness(2.2) drop-shadow(0 0 40px #00e5ff);
-    }
-    96% {
-      opacity: 0.8;
-      filter: hue-rotate(60deg) brightness(1.4);
-    }
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes spinReverse {
-    to { transform: rotate(-360deg); }
-  }
-
-  @keyframes stagePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
-  }
-
-  @keyframes pulseExpand {
-    0% { transform: scale(0.6); opacity: 0.9; }
-    100% { transform: scale(2.4); opacity: 0; }
-  }
-
-  @keyframes cursorSpin {
-    to { transform: translate(-50%, -50%) rotate(360deg); }
+    body { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none; }
+    nav { padding: 16px 20px; }
+    nav ul { gap: 18px; }
+    nav a { font-size: .85rem; }
+    .section { padding: 80px 20px; }
+    .hero h1 { letter-spacing: -1px; }
   }
 </style>
 </head>
 <body>
-  <div class="cursor"></div>
-  <div class="cursor-ring"></div>
 
-  <div class="stage">
-    <div class="pulse"></div>
-    <div class="pulse"></div>
-    <div class="pulse"></div>
+<!-- 滚动进度条 -->
+<div class="progress-bar" id="progressBar"></div>
 
-    <div class="ring ring-1"></div>
-    <div class="ring ring-2"></div>
-    <div class="ring ring-3"></div>
+<!-- 自定义光标 -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
 
-    <canvas id="particles"></canvas>
-    <div class="text">你个骗子</div>
+<!-- 动态背景 -->
+<canvas id="bg-canvas"></canvas>
+<div class="bg-glow g1" id="glow1"></div>
+<div class="bg-glow g2" id="glow2"></div>
+
+<!-- 焦点追踪聚光灯 -->
+<div class="spotlight" id="spotlight"></div>
+
+<!-- 导航 -->
+<nav>
+  <div class="logo">1314224</div>
+  <ul>
+    <li><a href="#home">首页</a></li>
+    <li><a href="#features">特性</a></li>
+    <li><a href="#about">关于</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <h1>
+    <span class="word">极致</span>
+    <span class="word grad">体验</span>
+    <span class="word">之美</span>
+  </h1>
+  <p>沉浸式视觉设计 · 流畅动效 · 焦点追踪交互，为你的项目注入生命力。</p>
+  <div class="btn-wrap">
+    <a href="#features" class="btn btn-primary" data-ripple>探索特性</a>
+    <a href="#about" class="btn btn-ghost" data-ripple>了解更多</a>
   </div>
+  <div class="scroll-hint">
+    <div class="mouse"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- 卡片区 -->
+<section class="section" id="features">
+  <h2 class="section-title">核心特性</h2>
+  <p class="section-sub">每一个细节，都为极致而生</p>
+  <div class="cards">
+    <div class="card reveal">
+      <div class="icon">✨</div>
+      <h3>玻璃拟态</h3>
+      <p>半透明模糊背景与细腻边框，营造轻盈通透的层次感。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon">🎯</div>
+      <h3>焦点追踪</h3>
+      <p>鼠标移动时，光晕与卡片光泽实时跟随，交互更灵动。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon">🌊</div>
+      <h3>流畅动效</h3>
+      <p>入场、悬停、滚动视差，每一帧都经过精心调校。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon">🎨</div>
+      <h3>渐变美学</h3>
+      <p>动态渐变文字与光晕，让页面始终充满呼吸感。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 关于 -->
+<section class="section" id="about">
+  <h2 class="section-title">关于项目</h2>
+  <p class="section-sub">一个展示极致美化与动效的示例页面</p>
+  <div class="cards">
+    <div class="card reveal">
+      <div class="icon">🚀</div>
+      <h3>高性能</h3>
+      <p>纯 CSS + 原生 JS，无第三方依赖，轻量且流畅。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon">📱</div>
+      <h3>响应式</h3>
+      <p>移动端自动降级，保证各设备下的体验一致性。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon">♿</div>
+      <h3>可访问性</h3>
+      <p>尊重减少动效偏好，兼顾视觉与可用性。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Made with <span class="heart">♥</span> · 1314224 · <span id="year"></span></p>
+</footer>
 
 <script>
-  const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  const cursor = document.querySelector(".cursor");
-  const cursorRing = document.querySelector(".cursor-ring");
+/* ===== 1. 自定义光标 + 焦点追踪 ===== */
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+const spotlight = document.getElementById('spotlight');
+const glow1 = document.getElementById('glow1');
+const glow2 = document.getElementById('glow2');
 
-  function setPointer(x, y) {
-    mouse.x = x;
-    mouse.y = y;
-    if (window.innerWidth > 768) {
-      cursor.style.left = x + "px";
-      cursor.style.top = y + "px";
-      cursorRing.style.left = x + "px";
-      cursorRing.style.top = y + "px";
-    }
-  }
+let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+let ringX = mouseX, ringY = mouseY;
 
-  window.addEventListener("mousemove", e => setPointer(e.clientX, e.clientY));
-  window.addEventListener("touchmove", e => {
-    const t = e.touches[0];
-    setPointer(t.clientX, t.clientY);
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  // 聚光灯焦点追踪
+  spotlight.style.setProperty('--mx', mouseX + 'px');
+  spotlight.style.setProperty('--my', mouseY + 'px');
+  // 背景光晕视差
+  glow1.style.transform = `translate(${mouseX * 0.02}px, ${mouseY * 0.02}px)`;
+  glow2.style.transform = `translate(${-mouseX * 0.015}px, ${-mouseY * 0.015}px)`;
+});
+
+// 光标平滑跟随
+function animateCursor() {
+  ringX += (mouseX - ringX) * 0.15;
+  ringY += (mouseY - ringY) * 0.15;
+  dot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%)`;
+  ring.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// 悬停可交互元素时光标放大
+document.querySelectorAll('a, .btn, .card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('active'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('active'));
+});
+
+/* ===== 2. 按钮涟漪 ===== */
+document.querySelectorAll('[data-ripple]').forEach(btn => {
+  btn.addEventListener('click', function (e) {
+    const rect = this.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
   });
+});
 
-  const canvas = document.getElementById("particles");
-  const ctx = canvas.getContext("2d");
-  let particles = [];
+/* ===== 3. 卡片 3D 倾斜 + 焦点追踪光泽 ===== */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const rotateX = ((y - cy) / cy) * -8;
+    const rotateY = ((x - cx) / cx) * 8;
+    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    // 光泽跟随
+    card.style.setProperty('--cx', x + 'px');
+    card.style.setProperty('--cy', y + 'px');
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'rotateX(0) rotateY(0) translateY(0)';
+  });
+});
 
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resizeCanvas();
-  window.addEventListener("resize", resizeCanvas);
-
-  class Particle {
-    constructor(x, y, color) {
-      this.x = x;
-      this.y = y;
-      this.color = color;
-      this.size = Math.random() * 2.4 + 0.6;
-      this.speedX = (Math.random() - 0.5) * 2;
-      this.speedY = (Math.random() - 0.5) * 2;
-      this.life = 1;
-      this.decay = Math.random() * 0.012 + 0.004;
+/* ===== 4. 滚动揭示 + 进度条 ===== */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('reveal');
+      revealObserver.unobserve(entry.target);
     }
-    update() {
-      const dx = mouse.x - this.x;
-      const dy = mouse.y - this.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 180) {
-        this.speedX += dx * 0.0004;
-        this.speedY += dy * 0.0004;
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.card').forEach(card => revealObserver.observe(card));
+
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / total * 100) + '%';
+});
+
+/* ===== 5. 粒子背景 ===== */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.size = Math.random() * 1.8 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.5 + 0.2;
+    this.color = Math.random() > 0.5 ? '124,92,255' : '0,224,255';
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    // 鼠标排斥
+    const dx = this.x - mouseX;
+    const dy = this.y - mouseY;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 120) {
+      const force = (120 - dist) / 120;
+      this.x += (dx / dist) * force * 2;
+      this.y += (dy / dist) * force * 2;
+    }
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color},${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  // 连线
+  for (let i = 0; i < particles.length; i++) {
+    particles[i].update();
+    particles[i].draw();
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 110) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(124,92,255,${(1 - dist / 110) * 0.15})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
       }
-      this.speedX *= 0.985;
-      this.speedY *= 0.985;
-      this.x += this.speedX;
-      this.y += this.speedY;
-      this.life -= this.decay;
-    }
-    draw() {
-      ctx.globalAlpha = this.life;
-      ctx.fillStyle = this.color;
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = this.color;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fill();
     }
   }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
 
-  function spawnParticles() {
-    const colors = ["#00e5ff", "#ff0080", "#ffd700", "#00ff88", "#c084ff"];
-    const stage = document.querySelector(".stage").getBoundingClientRect();
-    const cx = stage.left + stage.width / 2;
-    const cy = stage.top + stage.height / 2;
-    for (let i = 0; i < 3; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const r = Math.random() * 120;
-      particles.push(new Particle(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, colors[Math.floor(Math.random() * colors.length)]));
-    }
-  }
+/* ===== 6. 年份 ===== */
+document.getElementById('year').textContent = new Date().getFullYear();
 
-  function animateParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.update();
-      p.draw();
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-    requestAnimationFrame(animateParticles);
-  }
-  animateParticles();
-  setInterval(spawnParticles, 40);
-
-  function burst(x, y) {
-    const colors = ["#ff0080", "#ffd700", "#00e5ff", "#00ff88", "#c084ff"];
-    for (let i = 0; i < 40; i++) {
-      const p = new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]);
-      p.speedX = (Math.random() - 0.5) * 8;
-      p.speedY = (Math.random() - 0.5) * 8;
-      particles.push(p);
-    }
-    document.body.classList.add("shake");
-    setTimeout(() => document.body.classList.remove("shake"), 250);
-  }
-
-  document.addEventListener("click", e => burst(e.clientX, e.clientY));
-  document.addEventListener("touchstart", e => {
-    const t = e.touches[0];
-    burst(t.clientX, t.clientY);
-  });
+/* ===== 7. 尊重减少动效偏好 ===== */
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('.card').forEach(c => c.style.transition = 'none');
+  particles = [];
+}
 </script>
 </body>
 </html>
