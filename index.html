@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>极致炫技</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>极致动效</title>
 <style>
   * {
     margin: 0;
@@ -20,7 +21,6 @@
     cursor: none;
   }
 
-  /* 动态背景网格 */
   body::before {
     content: "";
     position: absolute;
@@ -28,28 +28,26 @@
     background-image:
       linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
       linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 60px 60px;
+    background-size: clamp(40px, 8vw, 60px) clamp(40px, 8vw, 60px);
     animation: gridMove 6s linear infinite;
     pointer-events: none;
     z-index: 0;
   }
 
-  /* 中心容器 */
   .stage {
     position: relative;
-    width: 320px;
-    height: 320px;
+    width: min(80vw, 320px);
+    height: min(80vw, 320px);
     display: grid;
     place-items: center;
     z-index: 2;
     animation: stagePulse 2s ease-in-out infinite;
   }
 
-  /* 文字 */
   .text {
-    font-size: 38px;
+    font-size: clamp(22px, 7vw, 38px);
     font-weight: 900;
-    letter-spacing: 6px;
+    letter-spacing: clamp(2px, 1vw, 6px);
     position: relative;
     z-index: 10;
     background: linear-gradient(
@@ -74,9 +72,9 @@
       textShake 3.2s ease-in-out infinite,
       glitchFlash 4s infinite;
     filter: drop-shadow(0 0 24px rgba(255, 0, 128, 0.55));
+    text-align: center;
   }
 
-  /* 外圈光环 */
   .ring {
     position: absolute;
     border-radius: 50%;
@@ -85,28 +83,27 @@
   }
 
   .ring-1 {
-    inset: -10px;
+    inset: clamp(-5px, -2vw, -10px);
     border-top-color: #00e5ff;
     border-right-color: #ff0080;
     animation: spin 1.2s linear infinite;
   }
 
   .ring-2 {
-    inset: -40px;
+    inset: clamp(-20px, -8vw, -40px);
     border-top-color: #ffd700;
     border-right-color: #00ff88;
     animation: spinReverse 2s linear infinite;
   }
 
   .ring-3 {
-    inset: -70px;
+    inset: clamp(-35px, -14vw, -70px);
     border-top-color: #c084ff;
     border-right-color: #ff8c00;
     animation: spin 3s linear infinite;
     opacity: 0.7;
   }
 
-  /* 脉冲波纹 */
   .pulse {
     position: absolute;
     border-radius: 50%;
@@ -123,7 +120,6 @@
     animation-delay: 1.6s;
   }
 
-  /* 粒子画布 */
   #particles {
     position: absolute;
     inset: 0;
@@ -133,7 +129,6 @@
     pointer-events: none;
   }
 
-  /* 自定义光标 */
   .cursor {
     position: fixed;
     width: 14px;
@@ -161,7 +156,12 @@
     animation: cursorSpin 3s linear infinite;
   }
 
-  /* 屏幕震动 */
+  @media (max-width: 768px) {
+    .cursor, .cursor-ring {
+      display: none;
+    }
+  }
+
   @keyframes screenShake {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(-4px, 2px); }
@@ -174,43 +174,27 @@
     animation: screenShake 0.25s ease-in-out;
   }
 
-  /* 网格移动 */
   @keyframes gridMove {
     0% {
       transform: perspective(600px) rotateX(60deg) translateY(0);
     }
     100% {
-      transform: perspective(600px) rotateX(60deg) translateY(60px);
+      transform: perspective(600px) rotateX(60deg) translateY(clamp(40px, 8vw, 60px));
     }
   }
 
-  /* 文字彩虹流动 */
   @keyframes gradientMove {
-    0% {
-      background-position: 0% 50%;
-    }
-    100% {
-      background-position: 400% 50%;
-    }
+    0% { background-position: 0% 50%; }
+    100% { background-position: 400% 50%; }
   }
 
-  /* 文字轻微晃动 */
   @keyframes textShake {
-    0%, 100% {
-      transform: translateY(0) rotate(0deg);
-    }
-    25% {
-      transform: translateY(-4px) rotate(-0.6deg);
-    }
-    50% {
-      transform: translateY(2px) rotate(0.4deg);
-    }
-    75% {
-      transform: translateY(-2px) rotate(-0.3deg);
-    }
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-4px) rotate(-0.6deg); }
+    50% { transform: translateY(2px) rotate(0.4deg); }
+    75% { transform: translateY(-2px) rotate(-0.3deg); }
   }
 
-  /* 故障闪烁 */
   @keyframes glitchFlash {
     0%, 92%, 100% {
       opacity: 1;
@@ -226,51 +210,30 @@
     }
   }
 
-  /* 旋转光环 */
   @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
   }
 
   @keyframes spinReverse {
-    to {
-      transform: rotate(-360deg);
-    }
+    to { transform: rotate(-360deg); }
   }
 
-  /* 舞台呼吸 */
   @keyframes stagePulse {
-    0%, 100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.06);
-    }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
   }
 
-  /* 脉冲扩散 */
   @keyframes pulseExpand {
-    0% {
-      transform: scale(0.6);
-      opacity: 0.9;
-    }
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.4); opacity: 0; }
   }
 
-  /* 光标环旋转 */
   @keyframes cursorSpin {
-    to {
-      transform: translate(-50%, -50%) rotate(360deg);
-    }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
   }
 </style>
 </head>
 <body>
-
   <div class="cursor"></div>
   <div class="cursor-ring"></div>
 
@@ -284,31 +247,31 @@
     <div class="ring ring-3"></div>
 
     <canvas id="particles"></canvas>
-
     <div class="text">傻子看什么看</div>
   </div>
 
 <script>
-  // 鼠标位置
   const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-
-  window.addEventListener("mousemove", (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
-
-  // 自定义光标
   const cursor = document.querySelector(".cursor");
   const cursorRing = document.querySelector(".cursor-ring");
 
-  document.addEventListener("mousemove", (e) => {
-    cursor.style.left = e.clientX + "px";
-    cursor.style.top = e.clientY + "px";
-    cursorRing.style.left = e.clientX + "px";
-    cursorRing.style.top = e.clientY + "px";
+  function setPointer(x, y) {
+    mouse.x = x;
+    mouse.y = y;
+    if (window.innerWidth > 768) {
+      cursor.style.left = x + "px";
+      cursor.style.top = y + "px";
+      cursorRing.style.left = x + "px";
+      cursorRing.style.top = y + "px";
+    }
+  }
+
+  window.addEventListener("mousemove", e => setPointer(e.clientX, e.clientY));
+  window.addEventListener("touchmove", e => {
+    const t = e.touches[0];
+    setPointer(t.clientX, t.clientY);
   });
 
-  // 粒子系统
   const canvas = document.getElementById("particles");
   const ctx = canvas.getContext("2d");
   let particles = [];
@@ -331,26 +294,20 @@
       this.life = 1;
       this.decay = Math.random() * 0.012 + 0.004;
     }
-
     update() {
-      // 鼠标引力
       const dx = mouse.x - this.x;
       const dy = mouse.y - this.y;
       const dist = Math.hypot(dx, dy);
-
       if (dist < 180) {
         this.speedX += dx * 0.0004;
         this.speedY += dy * 0.0004;
       }
-
       this.speedX *= 0.985;
       this.speedY *= 0.985;
-
       this.x += this.speedX;
       this.y += this.speedY;
       this.life -= this.decay;
     }
-
     draw() {
       ctx.globalAlpha = this.life;
       ctx.fillStyle = this.color;
@@ -365,52 +322,45 @@
   function spawnParticles() {
     const colors = ["#00e5ff", "#ff0080", "#ffd700", "#00ff88", "#c084ff"];
     const stage = document.querySelector(".stage").getBoundingClientRect();
-    const centerX = stage.left + stage.width / 2;
-    const centerY = stage.top + stage.height / 2;
-
+    const cx = stage.left + stage.width / 2;
+    const cy = stage.top + stage.height / 2;
     for (let i = 0; i < 3; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = Math.random() * 120;
-      const x = centerX + Math.cos(angle) * radius;
-      const y = centerY + Math.sin(angle) * radius;
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      particles.push(new Particle(x, y, color));
+      const ang = Math.random() * Math.PI * 2;
+      const r = Math.random() * 120;
+      particles.push(new Particle(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, colors[Math.floor(Math.random() * colors.length)]));
     }
   }
 
   function animateParticles() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    particles.forEach((p, index) => {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
       p.update();
       p.draw();
-
-      if (p.life <= 0) {
-        particles.splice(index, 1);
-      }
-    });
-
+      if (p.life <= 0) particles.splice(i, 1);
+    }
     requestAnimationFrame(animateParticles);
   }
-
   animateParticles();
   setInterval(spawnParticles, 40);
 
-  // 点击爆发 + 屏幕震动
-  document.addEventListener("click", (e) => {
+  function burst(x, y) {
     const colors = ["#ff0080", "#ffd700", "#00e5ff", "#00ff88", "#c084ff"];
-
     for (let i = 0; i < 40; i++) {
-      const p = new Particle(e.clientX, e.clientY, colors[Math.floor(Math.random() * colors.length)]);
+      const p = new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]);
       p.speedX = (Math.random() - 0.5) * 8;
       p.speedY = (Math.random() - 0.5) * 8;
       particles.push(p);
     }
-
     document.body.classList.add("shake");
     setTimeout(() => document.body.classList.remove("shake"), 250);
+  }
+
+  document.addEventListener("click", e => burst(e.clientX, e.clientY));
+  document.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    burst(t.clientX, t.clientY);
   });
 </script>
-
 </body>
 </html>
